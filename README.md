@@ -1,6 +1,6 @@
 # 📩 SMS Spam Detection Using Machine Learning
 
-An interactive Machine Learning application that classifies SMS messages as **Spam** or **Ham (Genuine)** using Natural Language Processing and a trained classification model.
+An interactive Machine Learning application that classifies SMS messages as **Spam** or **Ham (Genuine)** using Natural Language Processing and Multinomial Naive Bayes.
 
 🚀 **Live Demo:** https://sms-spam-detection-akshat.streamlit.app/
 
@@ -11,6 +11,8 @@ SMS spam messages are commonly used for fraudulent promotions, phishing attempts
 This project aims to identify whether an SMS message is spam or genuine using Machine Learning techniques.
 
 Users can enter a message into the web application and receive an instant prediction.
+
+The application uses Multinomial Naive Bayes along with CountVectorizer to classify incoming SMS messages.
 
 ## ✨ Features
 
