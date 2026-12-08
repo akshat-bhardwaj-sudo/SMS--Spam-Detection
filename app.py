@@ -98,10 +98,24 @@ h1, h2, h3, h4 {
 
 /* Buttons */
 div.stButton > button,
-div.stFormSubmitButton > button {
+div.stFormSubmitButton > button,
+[data-testid="stFormSubmitButton"] button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2563EB !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
+}
+
+/* Button text */
+[data-testid="stFormSubmitButton"] button p,
+[data-testid="stFormSubmitButton"] button span {
     color: #FFFFFF !important;
+}
+
+/* Hover effect */
+[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #1D4ED8 !important;
 }
 
 /* Metrics */
