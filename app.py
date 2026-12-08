@@ -39,39 +39,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Sidebar
-st.sidebar.title("📩 SMS Detector")
-st.sidebar.write("Machine Learning based Spam Classification")
-st.sidebar.divider()
-
-st.sidebar.subheader("About the project")
-st.sidebar.write(
-    "This application uses a trained ML model "
-    "and CountVectorizer to classify SMS messages."
-)
-
-st.sidebar.divider()
-st.sidebar.subheader("Session Statistics")
-
-total = len(st.session_state.history)
-spam_count = sum(
-    item["result"] == "Spam"
-    for item in st.session_state.history
-)
-ham_count = sum(
-    item["result"] == "Ham"
-    for item in st.session_state.history
-)
-
-st.sidebar.metric("Messages tested", total)
-st.sidebar.metric("Spam detected", spam_count)
-st.sidebar.metric("Ham detected", ham_count)
-
-if st.sidebar.button("🗑️ Clear History"):
-    st.session_state.history = []
-    st.session_state.last_result = None
-    st.rerun()
-
 # Main heading
 st.markdown(
     '<div class="main-title">📩 SMS Spam Detection</div>',
@@ -206,6 +173,39 @@ if st.session_state.history:
 
 else:
     st.info("Your prediction history will appear here.")
+
+#sidebar
+st.sidebar.title("📩 SMS Detector")
+st.sidebar.write("Machine Learning based Spam Classification")
+st.sidebar.divider()
+
+st.sidebar.subheader("About the project")
+st.sidebar.write(
+    "This application uses a trained ML model "
+    "and CountVectorizer to classify SMS messages."
+)
+
+st.sidebar.divider()
+st.sidebar.subheader("Session Statistics")
+
+total = len(st.session_state.history)
+spam_count = sum(
+    item["result"] == "Spam"
+    for item in st.session_state.history
+)
+ham_count = sum(
+    item["result"] == "Ham"
+    for item in st.session_state.history
+)
+
+st.sidebar.metric("Messages tested", total)
+st.sidebar.metric("Spam detected", spam_count)
+st.sidebar.metric("Ham detected", ham_count)
+
+if st.sidebar.button("🗑️ Clear History"):
+    st.session_state.history = []
+    st.session_state.last_result = None
+    st.rerun()
 
 # Footer
 st.divider()
