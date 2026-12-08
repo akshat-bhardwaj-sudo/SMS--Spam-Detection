@@ -188,6 +188,32 @@ div.stFormSubmitButton > button,
     }
 }
 
+/* Spam result card */
+.spam-result {
+    background-color: #991B1B !important;
+    color: #FFFFFF !important;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* Ham result card */
+.ham-result {
+    background-color: #166534 !important;
+    color: #FFFFFF !important;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* Force result text to remain white */
+.spam-result *,
+.ham-result * {
+    color: #FFFFFF !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -300,13 +326,21 @@ with detector_tab:
         st.divider()
         st.subheader("📊 Prediction Result")
 
-        if result == "Spam":
-            st.error("🚨 SPAM MESSAGE DETECTED!")
-            st.write("This message is classified as spam.")
+       
+if result == "Spam":
+    st.markdown(
+        '<div class="spam-result">🚨 SPAM MESSAGE DETECTED!</div>',
+        unsafe_allow_html=True
+    )
+    st.write("This message is classified as spam.")
 
-        else:
-            st.success("✅ HAM MESSAGE")
-            st.write("This message is classified as genuine.")
+else:
+    st.markdown(
+        '<div class="ham-result">✅ HAM MESSAGE</div>',
+        unsafe_allow_html=True
+    )
+    st.write("This message is classified as genuine.")
+
 
         # Probability, if supported
         if hasattr(model, "predict_proba"):
