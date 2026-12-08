@@ -1,4 +1,4 @@
-
+    
 import streamlit as st
 import joblib
 import csv
@@ -25,29 +25,161 @@ if "message" not in st.session_state:
 if "last_result" not in st.session_state:
     st.session_state.last_result = None
 
-# Custom styling
+
+# ================= CUSTOM STYLING =================
+
 st.markdown("""
 <style>
+
+/* Main application background */
 .stApp {
-    background-color: #f5f8fc;
+    background-color: #F5F8FC !important;
 }
+
+/* General text visibility */
+.stApp p,
+.stApp label,
+.stApp li,
+.stMarkdown,
+[data-testid="stMarkdownContainer"] {
+    color: #1F2937 !important;
+}
+
+/* Main title */
 .main-title {
     font-size: 40px;
     font-weight: 800;
-    color: #17365d;
+    color: #17365D !important;
 }
+
+/* Subtitle */
 .subtitle {
-    color: #60758d;
+    color: #475569 !important;
     font-size: 17px;
 }
-div.stButton > button {
-    border-radius: 10px;
-    font-weight: 600;
+
+/* Headings */
+h1, h2, h3, h4 {
+    color: #17365D !important;
+    font-weight: 700 !important;
 }
+
+/* Tabs */
+.stTabs [data-baseweb="tab"] {
+    color: #1F2937 !important;
+    font-weight: 600 !important;
+}
+
+/* Selected tab */
+.stTabs [aria-selected="true"] {
+    color: #B4233A !important;
+}
+
+/* Text input and text area */
+.stTextInput input,
+.stTextArea textarea {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+    border: 1px solid #94A3B8 !important;
+    font-size: 16px !important;
+}
+
+/* Input placeholders */
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #64748B !important;
+    opacity: 1 !important;
+}
+
+/* Dropdown */
+.stSelectbox div[data-baseweb="select"] {
+    color: #111827 !important;
+}
+
+/* Buttons */
+div.stButton > button,
+div.stFormSubmitButton > button {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+}
+
+/* Metrics */
+[data-testid="stMetricLabel"] {
+    color: #475569 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #17365D !important;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+}
+
+/* Captions */
+.stCaption {
+    color: #475569 !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #EAF0F8 !important;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label {
+    color: #1F2937 !important;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+
+    .main-title {
+        font-size: 28px !important;
+    }
+
+    .subtitle {
+        font-size: 15px !important;
+    }
+
+    h1, h2, h3 {
+        font-size: 23px !important;
+    }
+
+    .stMarkdown p {
+        font-size: 16px !important;
+        line-height: 1.7 !important;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        font-size: 13px !important;
+    }
+
+    .stTextArea textarea,
+    .stTextInput input {
+        font-size: 16px !important;
+    }
+
+    div.stButton > button,
+    div.stFormSubmitButton > button {
+        min-height: 45px !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 24px !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Sidebar information
+
+# ================= SIDEBAR INFORMATION =================
+
 st.sidebar.title("📩 SMS Detector")
 st.sidebar.caption("Machine Learning Application")
 st.sidebar.divider()
@@ -55,11 +187,14 @@ st.sidebar.divider()
 st.sidebar.subheader("Navigation")
 st.sidebar.write("Use the tabs to explore the application.")
 
-# Header
+
+# ================= HEADER =================
+
 st.markdown(
     '<div class="main-title">📩 SMS Spam Detection</div>',
     unsafe_allow_html=True
 )
+
 st.markdown(
     '<div class="subtitle">An intelligent SMS classifier powered by Machine Learning</div>',
     unsafe_allow_html=True
@@ -67,12 +202,15 @@ st.markdown(
 
 st.divider()
 
-# Navigation tabs
+
+# ================= NAVIGATION TABS =================
+
 detector_tab, analytics_tab, about_tab = st.tabs(
     ["🔍 Spam Detector", "📊 Analytics", "ℹ️ About Project"]
 )
 
-# ---------------- DETECTOR TAB ----------------
+
+# ================= DETECTOR TAB =================
 
 with detector_tab:
 
@@ -151,6 +289,7 @@ with detector_tab:
         if result == "Spam":
             st.error("🚨 SPAM MESSAGE DETECTED!")
             st.write("This message is classified as spam.")
+
         else:
             st.success("✅ HAM MESSAGE")
             st.write("This message is classified as genuine.")
@@ -204,7 +343,8 @@ with detector_tab:
     else:
         st.info("No messages analysed yet.")
 
-# ---------------- ANALYTICS TAB ----------------
+
+# ================= ANALYTICS TAB =================
 
 with analytics_tab:
 
@@ -299,7 +439,8 @@ with analytics_tab:
         st.session_state.last_result = None
         st.rerun()
 
-# ---------------- ABOUT TAB ----------------
+
+# ================= ABOUT TAB =================
 
 with about_tab:
 
@@ -343,7 +484,8 @@ with about_tab:
         "The reported accuracy is from the model's test evaluation."
     )
 
-# ---------------- SIDEBAR STATISTICS ----------------
+
+# ================= SIDEBAR STATISTICS =================
 
 st.sidebar.divider()
 st.sidebar.subheader("📈 Session Statistics")
@@ -351,9 +493,11 @@ st.sidebar.subheader("📈 Session Statistics")
 history = st.session_state.history
 
 total = len(history)
+
 spam_count = sum(
     item["result"] == "Spam" for item in history
 )
+
 ham_count = sum(
     item["result"] == "Ham" for item in history
 )
@@ -372,3 +516,4 @@ st.divider()
 st.caption(
     "Developed using Python, Scikit-learn and Streamlit | SMS Spam Detection"
 )
+
