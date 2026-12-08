@@ -96,6 +96,17 @@ Run the Streamlit application:
 streamlit run app.py
 ```
 
+## 📸 Application Screenshots
+
+### 1. Spam Detector
+![Spam Detector](screenshots/spam-detector.png)
+
+### 2. Analytics Dashboard
+![Analytics](screenshots/analytics.png)
+
+### 3. About Project
+![About Project](screenshots/about-project.png)
+
 ## 🎯 Learning Outcomes
 
 Through this project, I gained practical experience in:
