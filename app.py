@@ -1,6 +1,8 @@
 
 import streamlit as st
 import joblib
+import csv
+import io
 
 # Load model and vectorizer
 model = joblib.load("spam_model.pkl")
@@ -13,7 +15,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Initialize session state
+# Session state
 if "history" not in st.session_state:
     st.session_state.history = []
 
@@ -26,189 +28,347 @@ if "last_result" not in st.session_state:
 # Custom styling
 st.markdown("""
 <style>
+.stApp {
+    background-color: #f5f8fc;
+}
 .main-title {
-    text-align: center;
-    font-size: 38px;
-    font-weight: bold;
+    font-size: 40px;
+    font-weight: 800;
+    color: #17365d;
 }
 .subtitle {
-    text-align: center;
-    color: gray;
+    color: #60758d;
     font-size: 17px;
+}
+div.stButton > button {
+    border-radius: 10px;
+    font-weight: 600;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# Main heading
+# Sidebar information
+st.sidebar.title("📩 SMS Detector")
+st.sidebar.caption("Machine Learning Application")
+st.sidebar.divider()
+
+st.sidebar.subheader("Navigation")
+st.sidebar.write("Use the tabs to explore the application.")
+
+# Header
 st.markdown(
     '<div class="main-title">📩 SMS Spam Detection</div>',
     unsafe_allow_html=True
 )
-
 st.markdown(
-    '<div class="subtitle">Detect unwanted messages using Machine Learning</div>',
+    '<div class="subtitle">An intelligent SMS classifier powered by Machine Learning</div>',
     unsafe_allow_html=True
 )
 
 st.divider()
 
-# Sample messages
-st.subheader("🧪 Try an example")
-
-examples = {
-    "Select an example": "",
-    "Ham - Meeting message":
-        "Hey, are we still meeting at 6 for coffee?",
-    "Ham - Personal message":
-        "I will reach home in 10 minutes. See you soon.",
-    "Spam - Prize message":
-        "Congratulations! You have won a free prize. Click here to claim now!",
-    "Spam - Urgent message":
-        "URGENT! Your account has been suspended. Verify your details immediately."
-}
-
-selected_example = st.selectbox(
-    "Choose a sample SMS:",
-    list(examples.keys())
+# Navigation tabs
+detector_tab, analytics_tab, about_tab = st.tabs(
+    ["🔍 Spam Detector", "📊 Analytics", "ℹ️ About Project"]
 )
 
-if st.button("Load Example"):
-    if examples[selected_example]:
-        st.session_state.message = examples[selected_example]
+# ---------------- DETECTOR TAB ----------------
 
-# Message input
-st.subheader("✉️ Enter your message")
+with detector_tab:
 
-with st.form("prediction_form"):
-    message = st.text_area(
-        "Type or paste your SMS here:",
-        key="message",
-        height=130,
-        placeholder="Enter your message..."
+    st.subheader("🧪 Try a sample message")
+
+    examples = {
+        "Select an example": "",
+        "Ham - Meeting":
+            "Hey, are we still meeting at 6 for coffee?",
+        "Ham - Personal":
+            "I will reach home in 10 minutes. See you soon.",
+        "Spam - Prize":
+            "Congratulations! You have won a free prize. Click here to claim now!",
+        "Spam - Urgent":
+            "URGENT! Your account has been suspended. Verify your details immediately."
+    }
+
+    selected_example = st.selectbox(
+        "Choose a sample SMS",
+        list(examples.keys())
     )
 
-    st.caption(f"Characters: {len(message)}")
-
-    submitted = st.form_submit_button(
-        "🔍 Analyse Message",
-        use_container_width=True
-    )
-
-# Prediction
-if submitted:
-
-    if not message.strip():
-        st.warning("Please enter a message first.")
-
-    else:
-        transformed_message = Count.transform([message])
-        prediction = model.predict(transformed_message)[0]
-
-        if prediction == True:
-            result = "Spam"
-        else:
-            result = "Ham"
-
-        st.session_state.last_result = {
-            "message": message,
-            "result": result
-        }
-
-        st.session_state.history.append({
-            "message": message,
-            "result": result
-        })
-
-# Display latest result
-if st.session_state.last_result:
-
-    result = st.session_state.last_result["result"]
+    if st.button("Load Example"):
+        if examples[selected_example]:
+            st.session_state.message = examples[selected_example]
 
     st.divider()
-    st.subheader("📊 Prediction Result")
 
-    if result == "Spam":
-        st.error("🚨 SPAM MESSAGE DETECTED!")
-        st.write("This message is classified as spam.")
+    st.subheader("✉️ Enter your message")
+
+    with st.form("prediction_form"):
+
+        message = st.text_area(
+            "Type or paste your SMS:",
+            key="message",
+            height=130,
+            placeholder="Enter your SMS message here..."
+        )
+
+        st.caption(f"Characters: {len(message)}")
+
+        submitted = st.form_submit_button(
+            "🔍 Analyse Message",
+            use_container_width=True
+        )
+
+    if submitted:
+
+        if not message.strip():
+            st.warning("Please enter a message first.")
+
+        else:
+            transformed_message = Count.transform([message])
+            prediction = model.predict(transformed_message)[0]
+
+            result = "Spam" if prediction == True else "Ham"
+
+            st.session_state.last_result = {
+                "message": message,
+                "result": result
+            }
+
+            st.session_state.history.append({
+                "message": message,
+                "result": result
+            })
+
+    # Display prediction
+    if st.session_state.last_result:
+
+        result = st.session_state.last_result["result"]
+
+        st.divider()
+        st.subheader("📊 Prediction Result")
+
+        if result == "Spam":
+            st.error("🚨 SPAM MESSAGE DETECTED!")
+            st.write("This message is classified as spam.")
+        else:
+            st.success("✅ HAM MESSAGE")
+            st.write("This message is classified as genuine.")
+
+        # Probability, if supported
+        if hasattr(model, "predict_proba"):
+
+            try:
+                current_message = st.session_state.last_result["message"]
+
+                probabilities = model.predict_proba(
+                    Count.transform([current_message])
+                )[0]
+
+                predicted_value = (
+                    True if result == "Spam" else False
+                )
+
+                predicted_index = list(model.classes_).index(
+                    predicted_value
+                )
+
+                confidence = float(probabilities[predicted_index])
+
+                st.write("Predicted-class probability")
+                st.progress(confidence)
+                st.write(f"{confidence * 100:.2f}%")
+
+            except (AttributeError, ValueError, IndexError):
+                st.info("Probability information is unavailable.")
+
+    # History
+    st.divider()
+    st.subheader("📜 Recent Predictions")
+
+    if st.session_state.history:
+
+        for i, item in enumerate(
+            reversed(st.session_state.history), 1
+        ):
+            with st.expander(
+                f"Message {i} - {item['result']}"
+            ):
+                st.write(item["message"])
+
+                if item["result"] == "Spam":
+                    st.error("Spam")
+                else:
+                    st.success("Ham")
+
     else:
-        st.success("✅ HAM MESSAGE")
-        st.write("This message is classified as genuine.")
+        st.info("No messages analysed yet.")
 
-    # Show probability only if supported by the model
-    if hasattr(model, "predict_proba"):
-        try:
-            probabilities = model.predict_proba(
-                Count.transform([st.session_state.last_result["message"]])
-            )[0]
+# ---------------- ANALYTICS TAB ----------------
 
-            predicted_index = list(model.classes_).index(
-                True if result == "Spam" else False
-            )
+with analytics_tab:
 
-            confidence = float(probabilities[predicted_index])
+    st.subheader("📊 Session Analytics")
 
-            st.write("Predicted-class probability")
-            st.progress(confidence)
-            st.write(f"{confidence * 100:.2f}%")
+    history = st.session_state.history
 
-        except (AttributeError, ValueError, IndexError):
-            st.info("Prediction probability is unavailable.")
+    spam_count = sum(
+        item["result"] == "Spam" for item in history
+    )
 
-# Prediction history
-st.divider()
-st.subheader("📜 Prediction History")
+    ham_count = sum(
+        item["result"] == "Ham" for item in history
+    )
 
-if st.session_state.history:
+    total = len(history)
 
-    for i, item in enumerate(
-        reversed(st.session_state.history), 1
-    ):
-        with st.expander(f"Message {i} - {item['result']}"):
-            st.write(item["message"])
+    col1, col2, col3 = st.columns(3)
 
-            if item["result"] == "Spam":
-                st.error("Spam")
-            else:
-                st.success("Ham")
+    col1.metric("Total Messages", total)
+    col2.metric("Spam Detected", spam_count)
+    col3.metric("Ham Detected", ham_count)
 
-else:
-    st.info("Your prediction history will appear here.")
+    st.divider()
 
-#sidebar
-st.sidebar.title("📩 SMS Detector")
-st.sidebar.write("Machine Learning based Spam Classification")
+    st.subheader("Spam vs Ham Distribution")
+
+    if total > 0:
+
+        chart_data = {
+            "values": [
+                {"category": "Spam", "count": spam_count},
+                {"category": "Ham", "count": ham_count}
+            ]
+        }
+
+        chart_spec = {
+            "mark": {
+                "type": "arc",
+                "innerRadius": 65
+            },
+            "encoding": {
+                "theta": {
+                    "field": "count",
+                    "type": "quantitative"
+                },
+                "color": {
+                    "field": "category",
+                    "type": "nominal",
+                    "scale": {
+                        "domain": ["Spam", "Ham"],
+                        "range": ["#E05252", "#32A879"]
+                    }
+                },
+                "tooltip": [
+                    {"field": "category", "type": "nominal"},
+                    {"field": "count", "type": "quantitative"}
+                ]
+            }
+        }
+
+        st.vega_lite_chart(
+            chart_data,
+            chart_spec,
+            use_container_width=True
+        )
+
+        # CSV download
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        writer.writerow(["Message", "Prediction"])
+
+        for item in history:
+            writer.writerow([
+                item["message"],
+                item["result"]
+            ])
+
+        st.download_button(
+            "⬇️ Download Prediction History (CSV)",
+            data=output.getvalue(),
+            file_name="spam_detection_history.csv",
+            mime="text/csv"
+        )
+
+    else:
+        st.info("Analyse some messages to see analytics.")
+
+    if st.button("🗑️ Clear Prediction History"):
+        st.session_state.history = []
+        st.session_state.last_result = None
+        st.rerun()
+
+# ---------------- ABOUT TAB ----------------
+
+with about_tab:
+
+    st.subheader("About This Project")
+
+    st.write(
+        "SMS Spam Detection is a Machine Learning application "
+        "that classifies SMS messages into Spam and Ham categories."
+    )
+
+    st.divider()
+
+    st.subheader("Model Information")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric("Test Accuracy", "98.26%")
+    col2.metric("Classification Type", "Binary")
+
+    st.subheader("Technologies Used")
+
+    st.markdown("""
+    - Python
+    - Pandas and NumPy
+    - Scikit-learn
+    - CountVectorizer
+    - Streamlit
+    - Joblib
+    """)
+
+    st.subheader("How It Works")
+
+    st.write("""
+    1. User enters an SMS message.
+    2. CountVectorizer converts text into numerical features.
+    3. The trained ML model processes these features.
+    4. The message is classified as Spam or Ham.
+    """)
+
+    st.info(
+        "The reported accuracy is from the model's test evaluation."
+    )
+
+# ---------------- SIDEBAR STATISTICS ----------------
+
 st.sidebar.divider()
+st.sidebar.subheader("📈 Session Statistics")
 
-st.sidebar.subheader("About the project")
-st.sidebar.write(
-    "This application uses a trained ML model "
-    "and CountVectorizer to classify SMS messages."
-)
+history = st.session_state.history
 
-st.sidebar.divider()
-st.sidebar.subheader("Session Statistics")
-
-total = len(st.session_state.history)
+total = len(history)
 spam_count = sum(
-    item["result"] == "Spam"
-    for item in st.session_state.history
+    item["result"] == "Spam" for item in history
 )
 ham_count = sum(
-    item["result"] == "Ham"
-    for item in st.session_state.history
+    item["result"] == "Ham" for item in history
 )
 
-st.sidebar.metric("Messages tested", total)
-st.sidebar.metric("Spam detected", spam_count)
-st.sidebar.metric("Ham detected", ham_count)
+st.sidebar.metric("Messages Tested", total)
+st.sidebar.metric("Spam Detected", spam_count)
+st.sidebar.metric("Ham Detected", ham_count)
 
-if st.sidebar.button("🗑️ Clear History"):
+if st.sidebar.button("🗑️ Reset All History"):
     st.session_state.history = []
     st.session_state.last_result = None
     st.rerun()
 
-# Footer
 st.divider()
+
 st.caption(
-    "Developed using Python, Scikit-learn and Streamlit."
+    "Developed using Python, Scikit-learn and Streamlit | SMS Spam Detection"
 )
