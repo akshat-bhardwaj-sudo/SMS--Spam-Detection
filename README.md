@@ -1,2 +1,2 @@
-# SMS--Spam-Detection
+# SMS-Spam-Detection
 Machine Learning based SMS Spam Detection using Python and Streamlit
