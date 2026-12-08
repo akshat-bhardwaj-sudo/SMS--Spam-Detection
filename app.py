@@ -327,19 +327,19 @@ with detector_tab:
         st.subheader("📊 Prediction Result")
 
        
-if result == "Spam":
-    st.markdown(
-        '<div class="spam-result">🚨 SPAM MESSAGE DETECTED!</div>',
-        unsafe_allow_html=True
-    )
-    st.write("This message is classified as spam.")
+        if result == "Spam":
+            st.markdown(
+                '<div class="spam-result">🚨 SPAM MESSAGE DETECTED!</div>',
+                    unsafe_allow_html=True
+            )
+            st.write("This message is classified as spam.")
 
-else:
-    st.markdown(
-        '<div class="ham-result">✅ HAM MESSAGE</div>',
-        unsafe_allow_html=True
-    )
-    st.write("This message is classified as genuine.")
+        else:
+            st.markdown(
+            '<div class="ham-result">✅ HAM MESSAGE</div>',
+                unsafe_allow_html=True
+            )
+            st.write("This message is classified as genuine.")
 
 
         # Probability, if supported
